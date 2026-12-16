@@ -1,0 +1,8 @@
+---
+- name: Deploy monitoring infrastructure
+  hosts: app_servers
+  become: true
+
+  roles:
+    - monitoring/prometheus
+    - monitoring/grafana

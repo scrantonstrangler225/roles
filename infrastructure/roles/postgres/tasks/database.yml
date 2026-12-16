@@ -1,0 +1,45 @@
+---
+- name: Check whether application users exist
+  community.docker.docker_container_exec:
+    container: "{{ postgres_container_name }}"
+    command: >
+      psql -U {{ postgres_env.POSTGRES_USER }} -d postgres
+      -tAc "SELECT 1 FROM pg_roles WHERE rolname='{{ item.user }}';"
+  loop: "{{ postgres_databases }}"
+  register: postgres_user_checks
+  changed_when: false
+  no_log: true
+
+- name: Create application users
+  community.docker.docker_container_exec:
+    container: "{{ postgres_container_name }}"
+    command: >
+      psql -U {{ postgres_env.POSTGRES_USER }} -d postgres
+      -c "CREATE ROLE {{ item.item.user }}
+      WITH LOGIN PASSWORD '{{ item.item.password }}';"
+  loop: "{{ postgres_user_checks.results }}"
+  when: item.stdout | trim != "1"
+  no_log: true
+
+- name: Check whether application databases exist
+  community.docker.docker_container_exec:
+    container: "{{ postgres_container_name }}"
+    command: >
+      psql -U {{ postgres_env.POSTGRES_USER }} -d postgres
+      -tAc "SELECT 1 FROM pg_database WHERE datname='{{ item.name }}';"
+  loop: "{{ postgres_databases }}"
+  register: postgres_database_checks
+  changed_when: false
+  no_log: true
+
+- name: Create application databases
+  community.docker.docker_container_exec:
+    container: "{{ postgres_container_name }}"
+    command: >
+      psql -U {{ postgres_env.POSTGRES_USER }} -d postgres
+      -c "CREATE DATABASE {{ item.item.name }}
+      OWNER {{ item.item.user }};"
+  loop: "{{ postgres_database_checks.results }}"
+  when: item.stdout | trim != "1"
+  no_log: true
+

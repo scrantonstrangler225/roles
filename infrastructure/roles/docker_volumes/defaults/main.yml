@@ -1,0 +1,15 @@
+---
+# Application volumes
+app_docker_volumes: []
+
+# Database volumes
+db_docker_volumes: []
+
+# CI/CD volumes
+ci_docker_volumes: []
+
+# Monitoring volumes
+monitoring_docker_volumes: []
+
+# Security volumes
+security_docker_volumes: []

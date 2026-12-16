@@ -1,0 +1,36 @@
+---
+- name: Configure NSM Application Server
+  hosts: app_servers
+  become: true
+
+  roles:
+    # Shared baseline
+    - common
+    - users
+    #- ssh_hardening
+    - firewall
+    - fail2ban
+
+    # Container infrastructure
+    - docker
+    - docker_networks
+    - docker_volumes
+
+    # Web infrastructure
+    - nginx
+    - nginx_sites
+    - nginx_proxy
+    - certbot
+
+    # Identity (needs database)
+    - keycloak
+
+    # NSM application
+    #- nsm_api
+    #- nsm_web
+
+    # Monitoring and backup
+    - node_exporter
+    - monitoring/prometheus
+    - monitoring/grafana
+    - backup

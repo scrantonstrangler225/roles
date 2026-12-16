@@ -1,0 +1,10 @@
+---
+- name: Restart PostgreSQL
+  community.docker.docker_container:
+    name: "{{ postgres_container_name }}"
+    state: started
+    restart: true
+    image: "{{ postgres_image }}"
+    restart_policy: unless-stopped
+    env: "{{ postgres_env }}"
+
