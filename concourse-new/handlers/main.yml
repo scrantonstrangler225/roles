@@ -1,5 +1,0 @@
----
-- name: Restart Concourse
-  community.docker.docker_compose_v2:
-    project_src: "{{ concourse_root }}"
-    state: restarted
