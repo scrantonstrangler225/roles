@@ -1,0 +1,42 @@
+---
+# ---------------------------------------------------------------------------
+# NSM API - FastAPI Docker deployment
+# ---------------------------------------------------------------------------
+
+- name: Ensure NSM API Docker image is available
+  community.docker.docker_image:
+    name: "{{ nsm_api_image }}"
+    source: local
+  when: not nsm_api_pull | bool
+
+- name: Pull NSM API Docker image
+  community.docker.docker_image:
+    name: "{{ nsm_api_image }}"
+    source: pull
+  when: nsm_api_pull | bool
+
+- name: Ensure NSM API container is running
+  community.docker.docker_container:
+    name: "{{ nsm_api_container_name }}"
+    image: "{{ nsm_api_image }}"
+    state: "{{ nsm_api_state }}"
+
+    restart_policy: "{{ nsm_api_restart_policy }}"
+
+    networks: "{{ nsm_api_networks }}"
+    published_ports: "{{ nsm_api_published_ports }}"
+
+    env: "{{ nsm_api_env }}"
+    volumes: "{{ nsm_api_volumes }}"
+
+    security_opts: "{{ nsm_api_security_opts }}"
+
+    log_driver: "{{ nsm_api_log_driver }}"
+    log_options: "{{ nsm_api_log_options }}"
+
+    comparisons:
+      image: strict
+      env: strict
+      networks: strict
+      volumes: strict
+

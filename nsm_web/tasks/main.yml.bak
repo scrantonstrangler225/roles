@@ -1,0 +1,50 @@
+
+---
+# ---------------------------------------------------------------------------
+# NSM Web - Flutter Web deployment
+# ---------------------------------------------------------------------------
+
+- name: Validate Flutter Web build directory
+  ansible.builtin.stat:
+    path: "{{ nsm_web_build_source }}/index.html"
+  delegate_to: localhost
+  become: false
+  register: nsm_web_index_file
+  when: nsm_web_validate_build | bool
+
+- name: Fail when Flutter Web build is missing
+  ansible.builtin.fail:
+    msg: >-
+      Flutter Web production build not found.
+      Expected index.html at {{ nsm_web_build_source }}.
+      Ensure the Concourse pipeline runs flutter build web --release.
+  when:
+    - nsm_web_validate_build | bool
+    - not nsm_web_index_file.stat.exists
+
+- name: Ensure NSM Web document root exists
+  ansible.builtin.file:
+    path: "{{ nsm_web_root }}"
+    state: directory
+    owner: "{{ nsm_web_owner }}"
+    group: "{{ nsm_web_group }}"
+    mode: "{{ nsm_web_directory_mode }}"
+
+- name: Deploy Flutter Web production build
+  ansible.posix.synchronize:
+    src: "{{ nsm_web_build_source }}/"
+    dest: "{{ nsm_web_root }}/"
+    archive: true
+    delete: "{{ nsm_web_clean_deployment }}"
+    rsync_opts:
+      - "--chown={{ nsm_web_owner }}:{{ nsm_web_group }}"
+  notify: Validate NSM Web deployment
+
+- name: Ensure NSM Web file permissions
+  ansible.builtin.file:
+    path: "{{ nsm_web_root }}"
+    state: directory
+    owner: "{{ nsm_web_owner }}"
+    group: "{{ nsm_web_group }}"
+    recurse: true
+

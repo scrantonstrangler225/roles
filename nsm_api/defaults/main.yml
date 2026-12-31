@@ -1,0 +1,48 @@
+
+---
+# ---------------------------------------------------------------------------
+# NSM API - FastAPI Docker deployment
+# ---------------------------------------------------------------------------
+
+nsm_api_container_name: nsm_api
+
+# Production application image
+nsm_api_image: "nsm-api:beta"
+
+# Image is built externally and delivered to the application server.
+# Ansible does not build the image.
+nsm_api_pull: false
+
+# Container lifecycle
+nsm_api_state: started
+nsm_api_restart_policy: unless-stopped
+
+# Application configuration
+nsm_api_container_port: 8000
+
+# Docker networking
+nsm_api_networks:
+  - name: proxy
+
+# No host port publishing.
+# Nginx accesses the container through the proxy network.
+nsm_api_published_ports: []
+
+# Environment variables
+# Supply secrets through Ansible Vault or your existing secret management.
+nsm_api_env: {}
+
+# Persistent volumes (only if application requires them)
+nsm_api_volumes: []
+
+# Container logging
+nsm_api_log_driver: json-file
+
+nsm_api_log_options:
+  max-size: "10m"
+  max-file: "5"
+
+# Container hardening
+nsm_api_security_opts:
+  - no-new-privileges:true
+
